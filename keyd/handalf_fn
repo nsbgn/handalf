@@ -43,3 +43,13 @@ m = M-A-m
 . = M-A-.
 / = M-A-/
 rightshift = M-A-backslash
+
+# Extra
+
+leftmeta = overload(alt, sysrq)
+
+# Since we lose rightshift to backslash, there's still a way to get rightshift
+# should it be needed for some reason.
+leftshift = timeout(overload(shift, rightshift), 150, layer(shift))
+
+

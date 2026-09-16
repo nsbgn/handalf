@@ -88,14 +88,14 @@ text { font-size: 9px; text-anchor: middle; font-family: monospace; }
     <text class="c2">F8</text>
     <text class="c3">F9</text>
     <text class="c4">Pause</text>
-    <text class="c5">Ins</text>
+    <text class="c5">Enter</text>
   </g>
   <g class="r1">
     <text class="c0">F11</text>
     <text class="c1">F4</text>
     <text class="c2">F5</text>
     <text class="c3">F6</text>
-    <text class="c4">PrtSc</text>
+    <text class="c4"></text>
     <text class="c5">Menu</text>
   </g>
   <g class="r2">
@@ -104,7 +104,7 @@ text { font-size: 9px; text-anchor: middle; font-family: monospace; }
     <text class="c2">F2</text>
     <text class="c3">F3</text>
     <text class="c4">ScrLk</text>
-    <text class="c5">Search</text>
+    <text class="c5">Insert</text>
   </g>
 </g>
 </svg>

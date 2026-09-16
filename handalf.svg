@@ -279,7 +279,10 @@ g.kb > g > g > text.media {
     </g>
   </g>
   <g class="r3">
-    <text class="c3 mod">Alt</text>
+    <g class="c3">
+      <text class="fn">PrtSc</text>
+      <text class="mod">Alt</text>
+    </g>
     <g class="c4">
       <text class="mod"><tspan class="fn">Fn</tspan></text>
       <text class="tap">Cancel</text>
@@ -342,7 +345,7 @@ g.kb > g > g > text.media {
     <g class="c5">
       <text>&#9166;</text>
       <text class="fn">M-A-&#9166;</text>
-      <text class="media">Insert</text>
+      <text class="media"></text>
     </g>
   </g>
   <g class="r1">
@@ -389,7 +392,7 @@ g.kb > g > g > text.media {
       <text>0</text>
       </g>
       <text class="fn">M-A-;</text>
-      <text class="media">PrtSc</text>
+      <text class="media"></text>
     </g>
     <g class="c5">
       <g>
@@ -450,7 +453,7 @@ g.kb > g > g > text.media {
     <g class="c5">
       <text class="big">\</text>
       <text class="fn">M-A-\</text>
-      <text class="media">Search</text>
+      <text class="media">Insert</text>
     </g>
   </g>
   <g class="r3">

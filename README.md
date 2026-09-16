@@ -56,7 +56,7 @@ the constraints of a laptop keyboard.
     you might find on a standard tenkeyless keyboard (numpad keys have 
     been left out for now). I have avoided assumptions about the 
     software you will be running, and yet tried to find an arrangement 
-    that makes sense within the established software ecosystems.
+    that makes sense within established software ecosystems.
 
 Above all, the layout should *feel* good. Many ideals are taken into 
 consideration, like rolling motions, muscle memory, semantic clustering, 
@@ -164,10 +164,10 @@ interpret this key in a useful way, so that the effect is limited to
 where it makes sense.
 
 To interpret the key as <kdb>Esc</kbd> in your terminal emulator, confer 
-the relevant manual. For example, in foot, you would put `\x1b = Cancel` 
-in the `[text-bindings]` section, and in Alacritty, you would put 
-`bindings = [{key = "Cancel", mods = "None", chars = "\u001b"}]` in the 
-`[keyboard]` section.
+the relevant manual. For example, in foot, you would put `\x1b = Cancel 
+Shift+Cancel Mod5+Cancel` in the `[text-bindings]` section, and in 
+Alacritty, you would put `bindings = [{key = "Cancel", mods = "None", 
+chars = "\u001b"}]` in the `[keyboard]` section.
 
 Of course, this approach also allows you to make it do something 
 entirely different, such as configuring XKB to use it as 
@@ -301,7 +301,7 @@ But all variants should be available:
   already occupied.
 - <kbd>Shift</kbd> should be available to the left pinky still, because 
   sometimes it needs to be pressed while using the mouse. Similarly, I 
-  want shortcuts involving <kbd>Cntrl</kbd> to remain easy to type with 
+  want shortcuts involving <kbd>Ctrl</kbd> to remain easy to type with 
   the left hand, even if your right hand is on the mouse, or if you're 
   on a laptop keyboard without a thumb key for <kbd>Ctrl</kbd>.
 
@@ -358,19 +358,16 @@ The following section is only relevant for firmware implementations.
 
 Keystrokes for control of the keyboard *itself*, such as those handling 
 Bluetooth connectivity, should not obscure any keystroke that might be 
-used by an applications. For that reason, they are hidden away behind 
-*combinations of keys on the same column*. To avoid incurring any lag, 
-this is further limited to when all left thumb controls are 
-simultaneously pressed (that is, when the <kbd>Alt</kbd> and right 
-<kbd>Meta</kbd> modifiers as well as the **Fn** layer are simultaneously 
-activated).
+used by an applications. For that reason, they are hidden behind two 
+keys on the left hand: <kbd>Fn</kbd> and <kbd>Space</kbd>. This would 
+normally generate the right <kbd>Meta</kbd> key.
+
 
 ### Bluetooth
 
-For Bluetooth connectivity, the top two keys on columns 1 through 5 
-connect to the corresponding profile, the bottom two keys disconnect 
-that profile, and pressing all three clears the profile. Keys on column 
-0 switch between USB and Bluetooth output.
+For Bluetooth connectivity, double tapping the middle keys on the 
+right-side columns 1 through 5 connect to the corresponding profile, and 
+the key underneath disconnects from that profile.
 
 
 ### Compatibility mode
@@ -389,7 +386,6 @@ as follows:
 | <kbd>Copy</kbd>   | <kbd>Ctrl</kbd><kbd>C</kbd> |
 | <kbd>Paste</kbd>  | <kbd>Ctrl</kbd><kbd>V</kbd> |
 | <kbd>Lock</kbd>   | <kbd>Meta</kbd><kbd>L</kbd> |
-| <kbd>Search</kbd> | <kbd>Meta</kbd><kbd>S</kbd> |
 
 These keys are more widely recognized across all operating systems 
 without further configuration, but you do lose out on some of the subtle 
@@ -446,3 +442,6 @@ mods.
 [Seniply]: https://stevep99.github.io/seniply/
 [Callum]: https://github.com/callum-oakley/qmk_firmware/tree/master/users/callum
 [Miryoku]: https://github.com/manna-harbour/miryoku
+[Anymak]: https://github.com/rpnfan/Anymak
+[Arsenik]: https://github.com/OneDeadKey/arsenik
+[Selenium]: https://onedeadkey.github.io/selenium/

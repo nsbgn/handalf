@@ -28,13 +28,13 @@ u = f7
 i = f8
 o = f9
 p = pause
-[ = insert
+[ = enter
 
 h = f11
 j = f4
 k = f5
 l = f6
-; = sysrq
+; = noop
 ' = compose
 
 n = f10
@@ -42,4 +42,4 @@ m = f1
 , = f2
 . = f3
 / = scrolllock
-rightshift = search
+rightshift = insert

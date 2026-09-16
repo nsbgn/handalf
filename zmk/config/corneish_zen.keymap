@@ -196,6 +196,69 @@
             keep-mods = <(MOD_LALT|MOD_LCTL|MOD_RCTL|MOD_LGUI|MOD_RGUI)>;
         };
 
+    // We want to select bluetooth while holding Fn+space, without obscuring
+    // RGUI-modified keys
+        btH: btH {
+            compatible = "zmk,behavior-tap-dance";
+            #binding-cells = <0>;
+            tapping-term-ms = <300>;
+            bindings = < &kp RG(H) >, < &bt BT_SEL 0 >;
+        };
+        btJ: btJ {
+            compatible = "zmk,behavior-tap-dance";
+            #binding-cells = <0>;
+            tapping-term-ms = <300>;
+            bindings = < &kp RG(J) >, < &bt BT_SEL 1 >;
+        };
+        btK: btK {
+            compatible = "zmk,behavior-tap-dance";
+            #binding-cells = <0>;
+            tapping-term-ms = <300>;
+            bindings = < &kp RG(K) >, < &bt BT_SEL 2 >;
+        };
+        btL: btL {
+            compatible = "zmk,behavior-tap-dance";
+            #binding-cells = <0>;
+            tapping-term-ms = <300>;
+            bindings = < &kp RG(L) >, < &bt BT_SEL 3 >;
+        };
+        btSEMI: btSEMI {
+            compatible = "zmk,behavior-tap-dance";
+            #binding-cells = <0>;
+            tapping-term-ms = <300>;
+            bindings = < &kp RG(SEMI) >, < &bt BT_SEL 4 >;
+        };
+        btN: btN {
+            compatible = "zmk,behavior-tap-dance";
+            #binding-cells = <0>;
+            tapping-term-ms = <300>;
+            bindings = < &kp RG(N) >, < &bt BT_DISC 0 >;
+        };
+        btM: btM {
+            compatible = "zmk,behavior-tap-dance";
+            #binding-cells = <0>;
+            tapping-term-ms = <300>;
+            bindings = < &kp RG(M) >, < &bt BT_DISC 1 >;
+        };
+        btCOMMA: btCOMMA {
+            compatible = "zmk,behavior-tap-dance";
+            #binding-cells = <0>;
+            tapping-term-ms = <300>;
+            bindings = < &kp RG(COMMA) >, < &bt BT_DISC 2 >;
+        };
+        btDOT: btDOT {
+            compatible = "zmk,behavior-tap-dance";
+            #binding-cells = <0>;
+            tapping-term-ms = <300>;
+            bindings = < &kp RG(DOT) >, < &bt BT_DISC 3 >;
+        };
+        btFSLH: btFSLH {
+            compatible = "zmk,behavior-tap-dance";
+            #binding-cells = <0>;
+            tapping-term-ms = <300>;
+            bindings = < &kp RG(FSLH) >, < &bt BT_DISC 4 >;
+        };
+
     // Backslash: the backslash should be produced even while pressing the
     // Shift or AltGr modifiers. It would be sensible to do this on the
     // software level (ie. XKB), but instead we do it here so that we can still
@@ -249,6 +312,8 @@
     // effect is that it becomes impossible to combine FN keys with these 
     // modifiers, but RCTL and RGUI are still available for that.
 
+        // Fn layer
+
         UNMOD(fn01,  &kp ESC )
         UNMOD(fn02,  &kp HOME )
         UNMOD(fn03,  &kp UP )
@@ -290,6 +355,8 @@
         UNMOD(fn34,  &kp LG(LA(FSLH)) )
         UNMOD(fn35,  &kp LG(LA(BSLH)) )
 
+        // Media
+
         UNMOD(md01,  &kp LA(F4) )
         UNMOD(md02,  &kp C_PREV )
         UNMOD(md03,  &kp C_VOL_UP )
@@ -300,7 +367,7 @@
         UNMOD(md08,  &kp F8 )
         UNMOD(md09,  &kp F9 )
         UNMOD(md10,  &kp PAUSE_BREAK )
-        UNMOD(md11,  &kp INS )
+        /* UNMOD(md11,  &kp RET ) */
 
         /* UNMOD(md12, &kp BSPC ) */
         /* UNMOD(md13,  &kp LCTL ) */
@@ -312,7 +379,7 @@
         UNMOD(md19,  &kp F4 )
         UNMOD(md20,  &kp F5 )
         UNMOD(md21,  &kp F6 )
-        UNMOD(md22,  &kp PSCRN )
+        UNMOD(md22,  &none ) // To be decided what should go here. Mouse?
         UNMOD(md23,  &kp K_CMENU )
 
         /* UNMOD(md24, &kp LSHFT ) */
@@ -327,8 +394,7 @@
         UNMOD(md32,  &kp F2 )
         UNMOD(md33,  &kp F3 )
         UNMOD(md34,  &kp SLCK )
-        UNMOD(md35,  &kp C_AC_SEARCH )
-            UNMOD(md35c, &kp LG(S) )
+        UNMOD(md35,  &kp INS )
 
     };
 
@@ -475,7 +541,7 @@
     &fn30 &fn31 &fn32 &fn33 &fn34
 &fn35
 
-&trans &trans &lt SYS RGUI
+&mt LALT PSCRN &trans &lt SYS RGUI
 &trans &trans &trans
 
 // I might consider emitting AltGr+Cancel (or AltGr+Esc for compatibility) upon
@@ -513,7 +579,7 @@
 &alttab_shift_swapper
     &md01  &md02 &md03 &md04 &md05
     &md06  &md07 &md08 &md09 &md10
-&md11
+&trans
 
 &trans
     &trans &md14 &md15 &md16 &md17
@@ -539,7 +605,7 @@
 &trans &trans &trans &trans &trans &trans
 
 &trans &trans &trans &trans &trans &md29c
-&trans &trans &trans &trans &trans &md35c
+&trans &trans &trans &trans &trans &trans
 
 &trans &trans &trans
 &trans &trans &trans
@@ -559,11 +625,13 @@
 &kp RG(RET)
 &kp RG(BSPC)
     &kp RG(A) &kp RG(S) &kp RG(D) &kp RG(F) &kp RG(G)
-    &kp RG(H) &kp RG(J) &kp RG(K) &kp RG(L) &kp RG(SEMI)
+    /* &kp RG(H) &kp RG(J) &kp RG(K) &kp RG(L) &kp RG(SEMI) */
+    &btH &btJ &btK &btL &btSEMI
 &kp RG(SQT)
 &trans
     &kp RG(Z) &kp RG(X) &kp RG(C)     &kp RG(V)   &kp RG(B)
-    &kp RG(N) &kp RG(M) &kp RG(COMMA) &kp RG(DOT) &kp RG(FSLH)
+    /* &kp RG(N) &kp RG(M) &kp RG(COMMA) &kp RG(DOT) &kp RG(FSLH) */
+    &btN &btM &btCOMMA &btDOT &btFSLH
 &trans
 
 &trans &trans &trans

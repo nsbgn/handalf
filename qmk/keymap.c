@@ -109,8 +109,8 @@ MT(MOD_LSFT, KC_CAPS),
     LAG(KC_N), LAG(KC_M), LAG(KC_COMM), LAG(KC_DOT), LAG(KC_SLSH),
 LAG(KC_BSLS),
 
-_______, _______, KC_RGUI,
-_______, _______, _______
+MT(MOD_LALT, KC_PSCR), _______, KC_RGUI,
+_______,               _______, _______
     ),
 
 [L_MEDIA] = LAYOUT_split_3x6_3(
@@ -118,15 +118,15 @@ _______, _______, _______
 _______,
     A(KC_F4),  KC_MPRV,   KC_VOLU,    KC_MNXT,   KC_BRIU,
     KC_F12,    KC_F7,     KC_F8,      KC_F9,     KC_PAUS,
-KC_INS,
+_______,
 _______,
     _______,   KC_MRWD,   KC_VOLD,    KC_MFFD,   KC_BRID,
-    KC_F11,    KC_F4,     KC_F5,      KC_F6,     KC_PSCR,
+    KC_F11,    KC_F4,     KC_F5,      KC_F6,     KC_NO,
 KC_APP,
 _______,
     _______,   KC_MSTP,   KC_KB_MUTE, KC_MPLY,   _______,
-    KC_F10,    KC_F1,     KC_F2,      KC_F3,     _______,
-KC_SCRL,
+    KC_F10,    KC_F1,     KC_F2,      KC_F3,     KC_SCRL,
+KC_INS,
 
 // Note:
 // - uses stop/playpause instead of pause/play
