@@ -14,18 +14,12 @@ text {
 .mod {
   font-weight: bold;
 }
-.tap, .doubletap {
+.tap {
   font-size: 7px;
-  transform: translate(13px, -12px);
+  transform: translate(12px, 8px);
   text-anchor: end;
   opacity: .6;
   font-style: italic;
-}
-.tap {
-  text-decoration: underline;
-}
-.doubletap {
-  text-decoration: double underline;
 }
 .shift {
   fill: #225500;
@@ -33,14 +27,13 @@ text {
 .altgr {
   fill: #004488;
 }
-.fn {
+.cmd {
   fill: #801818;
 }
 .media {
   fill: #801880;
 }
-.dim,
-#right .fn {
+.dim {
   opacity: .25;
 }
 
@@ -66,7 +59,7 @@ g.kb > g > g > g:first-child:has(> :last-child:nth-child(3)) > text:nth-child(1)
   opacity: 30%;
 }
 g.kb > g > g > g:first-child:has(> :last-child:nth-child(3)) > text:nth-child(2) {
-  transform: translate(5px, 0px);
+  transform: translate(5px, -1px);
   text-anchor: start;
   font-size: 10px;
   opacity: 30%;
@@ -80,7 +73,7 @@ g.kb > g > g > g:first-child:has(> :last-child:nth-child(3)) > text:nth-child(3)
 g.kb > g > g > text {
   font-size: 5px;
 }
-g.kb > g > g > text.fn {
+g.kb > g > g > text.cmd {
   font-size: 6px;
   transform: translate(0, -11px);
   text-anchor: middle;
@@ -127,7 +120,7 @@ g.kb > g > g > text.media {
   <g class="r0">
     <g class="c0">
       <text>Tab</text>
-      <text class="fn">A-Tab</text>
+      <text class="cmd">A-Tab</text>
       <text class="media">S-A-Tab</text>
     </g>
     <g class="c1">
@@ -136,8 +129,8 @@ g.kb > g > g > text.media {
         <text>Q</text>
         <text>!</text>
       </g>
-      <text class="fn">Esc</text>
-      <text class="media">A-F4</text>
+      <text class="cmd">Esc</text>
+      <text class="media"></text>
     </g>
     <g class="c2">
       <g>
@@ -145,8 +138,8 @@ g.kb > g > g > text.media {
         <text>W</text>
         <text>[</text>
       </g>
-      <text class="fn">Home</text>
-      <text class="media">Prev</text>
+      <text class="cmd">Home</text>
+      <text class="media">&#x23ee;&#xfe0e;</text>
     </g>
     <g class="c3">
       <g>
@@ -154,8 +147,8 @@ g.kb > g > g > text.media {
       <text>E</text>
       <text>+</text>
       </g>
-      <text class="fn">&#9650;</text>
-      <text class="media">Vol+</text>
+      <text class="cmd">&#9650;</text>
+      <text class="media">&#x1f50a;&#xfe0e;</text>
     </g>
     <g class="c4">
       <g>
@@ -163,8 +156,8 @@ g.kb > g > g > text.media {
       <text>R</text>
       <text>#</text>
       </g>
-      <text class="fn">End</text>
-      <text class="media">Next</text>
+      <text class="cmd">End</text>
+      <text class="media">&#x23ed;&#xfe0e;</text>
     </g>
     <g class="c5">
       <g>
@@ -172,8 +165,8 @@ g.kb > g > g > text.media {
       <text>T</text>
       <text>]</text>
       </g>
-      <text class="fn">PgUp</text>
-      <text class="media">Bri+</text>
+      <text class="cmd">PgUp</text>
+      <text class="media">&#x1f506;&#xfe0e;</text>
     </g>
   </g>
   <g class="r1">
@@ -186,8 +179,7 @@ g.kb > g > g > text.media {
       <text>A</text>
       <text>*</text>
       </g>
-      <text class="mod fn">Ctrlᴸ</text>
-      <text class="dim mod media">Ctrlᴸ</text>
+      <text class="mod cmd">Ctrlᴸ</text>
     </g>
     <g class="c2">
       <g>
@@ -195,8 +187,8 @@ g.kb > g > g > text.media {
       <text>S</text>
       <text>(</text>
       </g>
-      <text class="fn">&#9664;</text>
-      <text class="media">Rew</text>
+      <text class="cmd">&#9664;</text>
+      <text class="media">&#x23ea;&#xfe0e;</text>
     </g>
     <g class="c3">
       <g>
@@ -204,8 +196,8 @@ g.kb > g > g > text.media {
       <text>D</text>
       <text>-</text>
       </g>
-      <text class="fn">&#9660;</text>
-      <text class="media">Vol-</text>
+      <text class="cmd">&#9660;</text>
+      <text class="media">&#x1f509;&#xfe0e;</text>
     </g>
     <g class="c4">
       <g>
@@ -213,8 +205,8 @@ g.kb > g > g > text.media {
       <text>F</text>
       <text>=</text>
       </g>
-      <text class="fn">&#9654;</text>
-      <text class="media">Fwd</text>
+      <text class="cmd">&#9654;</text>
+      <text class="media">&#x23e9;&#xfe0e;</text>
     </g>
     <g class="c5">
       <g>
@@ -222,15 +214,14 @@ g.kb > g > g > text.media {
       <text>G</text>
       <text>)</text>
       </g>
-      <text class="fn">PgDn</text>
-      <text class="media">Bri-</text>
+      <text class="cmd">PgDn</text>
+      <text class="media">&#x1f505;&#xfe0e;</text>
     </g>
   </g>
   <g class="r2">
     <g class="c0">
-      <text>Shftᴸ</text>
-      <text class="doubletap">CapsLk</text>
-      <text style="translate: 0px 7px">Multi</text>
+      <text class="mod shift">Shftᴸ</text>
+      <text class="tap">Compose</text>
     </g>
     <g class="c1">
       <g>
@@ -238,8 +229,7 @@ g.kb > g > g > text.media {
       <text>Z</text>
       <text>|</text>
       </g>
-      <text class="mod fn">Metaᴸ</text>
-      <text class="dim mod media">Metaᴸ</text>
+      <text class="cmd">Insert</text>
     </g>
     <g class="c2">
       <g>
@@ -247,8 +237,8 @@ g.kb > g > g > text.media {
       <text>X</text>
       <text>{</text>
       </g>
-      <text class="fn">Cut</text>
-      <text class="media">Pause</text>
+      <text class="cmd">Cut</text>
+      <text class="media">&#x23f9;&#xfe0e;</text>
     </g>
     <g class="c3">
       <g>
@@ -256,8 +246,8 @@ g.kb > g > g > text.media {
       <text>C</text>
       <text>$</text>
       </g>
-      <text class="fn">Copy</text>
-      <text class="media">Mute</text>
+      <text class="cmd">Copy</text>
+      <text class="media">&#x1f507;&#xfe0e;</text>
     </g>
     <g class="c4">
       <g>
@@ -265,8 +255,8 @@ g.kb > g > g > text.media {
       <text>V</text>
       <text>_</text>
       </g>
-      <text class="fn">Paste</text>
-      <text class="media">Play</text>
+      <text class="cmd">Paste</text>
+      <text class="media">&#x23ef;&#xfe0e;</text>
     </g>
     <g class="c5">
       <g>
@@ -274,22 +264,21 @@ g.kb > g > g > text.media {
       <text>B</text>
       <text>}</text>
       </g>
-      <text class="fn">Del</text>
-      <text class="media">Lock</text>
+      <text class="cmd">Del</text>
+      <text class="media">&#x23fa;&#xfe0e;</text>
     </g>
   </g>
   <g class="r3">
     <g class="c3">
-      <text class="fn">PrtSc</text>
       <text class="mod">Alt</text>
     </g>
     <g class="c4">
-      <text class="mod"><tspan class="fn">Fn</tspan></text>
+      <text class="mod"><tspan class="cmd">Cmd</tspan></text>
       <text class="tap">Cancel</text>
     </g>
     <g class="c5">
-      <text>Space</text>
-      <text class="mod fn">Metaᴿ</text>
+      <text class="cmd">PrtSc</text>
+      <text style="font-size: 0.7em">Space</text>
     </g>
   </g>
 </g>
@@ -303,8 +292,7 @@ g.kb > g > g > text.media {
       <text>Y</text>
       <text>^</text>
       </g>
-      <text class="fn">M-A-y</text>
-      <text class="media">F12</text>
+      <text class="media">PauBr</text>
     </g>
     <g class="c1">
       <g>
@@ -312,7 +300,6 @@ g.kb > g > g > text.media {
       <text>U</text>
       <text>7</text>
       </g>
-      <text class="fn">M-A-u</text>
       <text class="media">F7</text>
     </g>
     <g class="c2">
@@ -321,7 +308,6 @@ g.kb > g > g > text.media {
       <text>I</text>
       <text>8</text>
       </g>
-      <text class="fn">M-A-i</text>
       <text class="media">F8</text>
     </g>
     <g class="c3">
@@ -330,7 +316,6 @@ g.kb > g > g > text.media {
       <text>O</text>
       <text>9</text>
       </g>
-      <text class="fn">M-A-o</text>
       <text class="media">F9</text>
     </g>
     <g class="c4">
@@ -339,12 +324,10 @@ g.kb > g > g > text.media {
       <text>P</text>
       <text>%</text>
       </g>
-      <text class="fn">M-A-p</text>
-      <text class="media">PauBr</text>
+      <text class="media">F12</text>
     </g>
     <g class="c5">
       <text>&#9166;</text>
-      <text class="fn">M-A-&#9166;</text>
       <text class="media"></text>
     </g>
   </g>
@@ -355,8 +338,7 @@ g.kb > g > g > text.media {
       <text>H</text>
       <text>@</text>
       </g>
-      <text class="fn">M-A-h</text>
-      <text class="media">F11</text>
+      <text class="media">CMenu</text>
     </g>
     <g class="c1">
       <g>
@@ -364,7 +346,6 @@ g.kb > g > g > text.media {
       <text>J</text>
       <text>4</text>
       </g>
-      <text class="fn">M-A-j</text>
       <text class="media">F4</text>
     </g>
     <g class="c2">
@@ -373,7 +354,6 @@ g.kb > g > g > text.media {
       <text>K</text>
       <text>5</text>
       </g>
-      <text class="fn">M-A-k</text>
       <text class="media">F5</text>
     </g>
     <g class="c3">
@@ -382,7 +362,6 @@ g.kb > g > g > text.media {
       <text>L</text>
       <text>6</text>
       </g>
-      <text class="fn">M-A-l</text>
       <text class="media">F6</text>
     </g>
     <g class="c4">
@@ -391,8 +370,7 @@ g.kb > g > g > text.media {
       <text>:</text>
       <text>0</text>
       </g>
-      <text class="fn">M-A-;</text>
-      <text class="media"></text>
+      <text class="media">F11</text>
     </g>
     <g class="c5">
       <g>
@@ -400,8 +378,7 @@ g.kb > g > g > text.media {
       <text>"</text>
       <text>`</text>
       </g>
-      <text class="fn">M-A-'</text>
-      <text class="media">Menu</text>
+      <text class="media"></text>
     </g>
   </g>
   <g class="r2">
@@ -411,8 +388,7 @@ g.kb > g > g > text.media {
       <text>N</text>
       <text>&amp;</text>
       </g>
-      <text class="fn">M-A-n</text>
-      <text class="media">F10</text>
+      <text class="media">ScrLk</text>
     </g>
     <g class="c1">
       <g>
@@ -420,7 +396,6 @@ g.kb > g > g > text.media {
       <text>M</text>
       <text>1</text>
       </g>
-      <text class="fn">M-A-m</text>
       <text class="media">F1</text>
     </g>
     <g class="c2">
@@ -429,7 +404,6 @@ g.kb > g > g > text.media {
       <text>&lt;</text>
       <text>2</text>
       </g>
-      <text class="fn">M-A-,</text>
       <text class="media">F2</text>
     </g>
     <g class="c3">
@@ -438,7 +412,6 @@ g.kb > g > g > text.media {
       <text>&gt;</text>
       <text>3</text>
       </g>
-      <text class="fn">M-A-.</text>
       <text class="media">F3</text>
     </g>
     <g class="c4">
@@ -447,24 +420,22 @@ g.kb > g > g > text.media {
       <text>?</text>
       <text>~</text>
       </g>
-      <text class="fn">M-A-/</text>
-      <text class="media">ScrLk</text>
+      <text class="media">F10</text>
     </g>
-    <g class="c5">
-      <text class="big">\</text>
-      <text class="fn">M-A-\</text>
-      <text class="media">Insert</text>
-    </g>
+    <text class="c5">\</text>
   </g>
   <g class="r3">
-    <g class="c0 mod shift">
-      <text>Shftᴿ</text>
+    <g class="c0">
+      <text class="mod shift">Shftᴿ</text>
+      <text class="cmd">CapsLk</text>
     </g>
     <g class="c1">
       <text class="mod altgr">AltGr</text>
+      <text class="cmd">Metaᴸ</text>
     </g>
-    <g>
-      <text class="c2 mod">Ctrlᴿ</text>
+    <g class="c2">
+      <text class="cmd">Metaᴿ</text>
+      <text class="mod" style="font-size: 0.6em">Ctrlᴿ</text>
     </g>
   </g>
 </g>
