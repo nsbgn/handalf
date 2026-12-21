@@ -4,17 +4,12 @@
 #include <dt-bindings/zmk/outputs.h>
 
 // Layer definitions
-#define QWERTY 0
-#define COMPAT 1
-#define SYM 2
-#define SYM_COMPAT 3
-#define FN 4
-#define FN_COMPAT 5
-#define MEDIA 6
-#define MEDIA_COMPAT 7
-#define SYS 8
+#define DEF 0
+#define SYM 1
+#define CMD 2
+#define FN 3
 
-// Convenience macros
+// Pass through to layer underneath if lctl/lgui are active
 #define UNMOD(NODE_NAME, ACTION) \
     NODE_NAME: NODE_NAME { \
         compatible = "zmk,behavior-mod-morph"; \
@@ -24,11 +19,20 @@
         keep-mods = <(MOD_LGUI|MOD_LCTL)>; \
     };
 
+// Doubletap
+#define TD(NODE_NAME, ONCE, TWICE) \
+    NODE_NAME: NODE_NAME { \
+        compatible = "zmk,behavior-tap-dance"; \
+        #binding-cells = <0>; \
+        tapping-term-ms = <300>; \
+        bindings = <ONCE>, <TWICE>; \
+    };
+
 #define SYSCOMBO(NAME, KEYPOS, ACTION) \
     combo_ ## NAME { \
         timeout-ms = <100>; \
         key-positions = <KEYPOS>; \
-        layers = <SYS>; \
+        layers = <FN>; \
         bindings = <ACTION>; \
     };
 
@@ -42,42 +46,28 @@
 };
 
 // The default tap-preferred flavor for &lt gets you into situations where you
-// tap shorter than the tapping-term-ms (resulting in esc/cancel), followed by
-// an immediate press of the next key. This gets interpreted in the terminal
-// and messes things up in vim. It would be safe to introduce a delay between
-// them, to accommodate fast continuation after esc, but I haven't found a
-// clean way to implement that and it seems the intention is usually to go into
-// the Fn layer, anyway.
+// tap shorter than the tapping-term-ms (resulting in the tap behaviour, so Esc
+// or the equivalent safe key (F17), followed by an immediate press of the next
+// key. This gets interpreted in the terminal and messes things up in vim. It
+// would be safe to introduce a delay between them, to accommodate fast
+// continuation after esc, but I haven't found a clean way to implement that and
+// it seems the intention is usually to go into the Fn layer, anyway.
 &lt {
     flavor = "hold-preferred";
 };
-
-// * * *
 
 / {
     chosen {
         zmk,physical-layout = &foostan_corne_6col_layout;
     };
 
-    conditional_layers {
-        compatible = "zmk,conditional-layers";
-        media_layer {
-            if-layers = <FN SYM>;
-            then-layer = <MEDIA>;
-        };
-        sym_compat_layer {
-            if-layers = <SYM COMPAT>;
-            then-layer = <SYM_COMPAT>;
-        };
-        fn_compat_layer {
-            if-layers = <FN COMPAT>;
-            then-layer = <FN_COMPAT>;
-        };
-        media_compat_layer {
-            if-layers = <FN SYM COMPAT>;
-            then-layer = <MEDIA_COMPAT>;
-        };
-    };
+    /* conditional_layers { */
+    /*     compatible = "zmk,conditional-layers"; */
+    /*     cmd_sym_layer { */
+    /*         if-layers = <CMD SYM>; */
+    /*         then-layer = <CMD_SYM>; */
+    /*     }; */
+    /* }; */
 
     macros {
         // Activate both a layer and a key
@@ -129,14 +119,16 @@
 
     // The SYM layer is a compromise: ideally, you would map its keys on the
     // software level (ie. associate AltGr with the appropriate Level-3 symbols
-    // in XKB), but this requires configuration on whatever device you're using.
+    // in XKB), but this requires configuration on whatever device you're using,
+    // and it also breaks situations where an application only listens for a 
+    // 'real' key.
     // So, for compatibility, we do it on the firmware level. However, then you
     // lose the 'real' AltGr, which might be needed for some reason or other.
     // Therefore, the first tap on SYM gets you the SYM layer; the second tap
     // gives you the 'real' AltGr; and the third tap gets you the two of them
-    // combined (so that you can still get AltGr+5, for example). In the case
-    // that the XKB layout is installed, you shouldn't need to think about this
-    // --- the resulting symbols should be indistinguishable.
+    // combined (so that you can still get AltGr+5, for example). In normal
+    // cases in which the XKB layout is installed, you shouldn't need to think
+    // about this --- the resulting symbols should be indistinguishable.
         sym_tapdance: sym_tapdance {
             compatible = "zmk,behavior-tap-dance";
             #binding-cells = <0>;
@@ -144,31 +136,26 @@
             bindings = <&sym_sticky>, <&kp RALT>, <&kp_mo RALT SYM>;
         };
 
-    // For various reasons, having a left Shift in the usual spot is useful, as
-    // it allows you to eg hold Shift while clicking the mouse with the right
-    // hand. But we also don't want to let a good spot go to waste for a
-    // duplicate.
+    // For various reasons, having a left Shift in the usual spot is useful
+    // despite the more convenient thumb right Shift. For example, it allows you
+    // to hold Shift while using the mouse. But we also don't want to let a good
+    // spot go to waste, so let's overload it to make it as useful as possible.
     //
-    // The backslash key that is next to left shift on ISO keyboards, keycode
-    // `NUBS`, is a good candidate for the Compose key because it is not used
-    // for anything else in our layout, its canonical position is already more
-    // or less where we want it to be, and there exists a standard XKB option
-    // for it (namely `compose:102`). We would like to overload it onto the
-    // left Shift to make that key as useful as possible without losing left
-    // Shift completely.
+    // Keycode `NUBS` (the backslash key next to left shift on ISO keyboards, or
+    // the paragraph key on Mac keyboards) is a good candidate for the Compose
+    // key, *and* a good candidate for overloading on right shift, because:
+    // - it is not used for anything else in our layout,
+    // - its canonical position more or less corresponds with the right shift,
+    // - a standard XKB option turns NUBS into Compose (`compose:102`).
     //
     // When combined with one of the thumb letter modifiers (right Shift or
     // Sym/AltGr), it should immediately resolve to NUBS, because there is no
     // reason to combine shift with those, and it is common to need these
-    // modifiers for the key following Compose. Conversely, there is no reason
+    // modifiers for the key *after* Compose. Conversely, there is no reason
     // to press the Compose key with any other modifier, so in those cases, it
     // should resolve to LSHFT.
-    //
-    // Note: I alternatively considered that this key could yield a decimal
-    // point in the Sym layer and an underscore in the Shift modifier. This
-    // would be useful because these keys are often needed while in a different
-    // layer.
-        bmt: bmt {
+
+        _bmt: _bmt {
             compatible = "zmk,behavior-hold-tap";
             #binding-cells = <2>;
             flavor = "hold-preferred";
@@ -181,89 +168,26 @@
             // NUBS, so that the shift can be combined with a mouse click.
             hold-while-undecided;
         };
-        nubs: nubs {
+        _nubs: _nubs {
             compatible = "zmk,behavior-mod-morph";
             #binding-cells = <0>;
-            bindings = <&bmt LSHFT NUBS>, <&kp NUBS>;
+            bindings = <&_bmt LSHFT NUBS>, <&kp NUBS>;
             mods = <(MOD_RSFT|MOD_RALT)>;
             keep-mods = <(MOD_RSFT|MOD_RALT)>;
         };
         lsft_nubs: lsft_nubs {
             compatible = "zmk,behavior-mod-morph";
             #binding-cells = <0>;
-            bindings = <&nubs>, <&kp LSHFT>;
+            bindings = <&_nubs>, <&kp LSHFT>;
             mods = <(MOD_LALT|MOD_LCTL|MOD_RCTL|MOD_LGUI|MOD_RGUI)>;
             keep-mods = <(MOD_LALT|MOD_LCTL|MOD_RCTL|MOD_LGUI|MOD_RGUI)>;
-        };
-
-    // We want to select bluetooth while holding Fn+space, without obscuring
-    // RGUI-modified keys
-        btH: btH {
-            compatible = "zmk,behavior-tap-dance";
-            #binding-cells = <0>;
-            tapping-term-ms = <300>;
-            bindings = < &kp RG(H) >, < &bt BT_SEL 0 >;
-        };
-        btJ: btJ {
-            compatible = "zmk,behavior-tap-dance";
-            #binding-cells = <0>;
-            tapping-term-ms = <300>;
-            bindings = < &kp RG(J) >, < &bt BT_SEL 1 >;
-        };
-        btK: btK {
-            compatible = "zmk,behavior-tap-dance";
-            #binding-cells = <0>;
-            tapping-term-ms = <300>;
-            bindings = < &kp RG(K) >, < &bt BT_SEL 2 >;
-        };
-        btL: btL {
-            compatible = "zmk,behavior-tap-dance";
-            #binding-cells = <0>;
-            tapping-term-ms = <300>;
-            bindings = < &kp RG(L) >, < &bt BT_SEL 3 >;
-        };
-        btSEMI: btSEMI {
-            compatible = "zmk,behavior-tap-dance";
-            #binding-cells = <0>;
-            tapping-term-ms = <300>;
-            bindings = < &kp RG(SEMI) >, < &bt BT_SEL 4 >;
-        };
-        btN: btN {
-            compatible = "zmk,behavior-tap-dance";
-            #binding-cells = <0>;
-            tapping-term-ms = <300>;
-            bindings = < &kp RG(N) >, < &bt BT_DISC 0 >;
-        };
-        btM: btM {
-            compatible = "zmk,behavior-tap-dance";
-            #binding-cells = <0>;
-            tapping-term-ms = <300>;
-            bindings = < &kp RG(M) >, < &bt BT_DISC 1 >;
-        };
-        btCOMMA: btCOMMA {
-            compatible = "zmk,behavior-tap-dance";
-            #binding-cells = <0>;
-            tapping-term-ms = <300>;
-            bindings = < &kp RG(COMMA) >, < &bt BT_DISC 2 >;
-        };
-        btDOT: btDOT {
-            compatible = "zmk,behavior-tap-dance";
-            #binding-cells = <0>;
-            tapping-term-ms = <300>;
-            bindings = < &kp RG(DOT) >, < &bt BT_DISC 3 >;
-        };
-        btFSLH: btFSLH {
-            compatible = "zmk,behavior-tap-dance";
-            #binding-cells = <0>;
-            tapping-term-ms = <300>;
-            bindings = < &kp RG(FSLH) >, < &bt BT_DISC 4 >;
         };
 
     // Backslash: the backslash should be produced even while pressing the
     // Shift or AltGr modifiers. It would be sensible to do this on the
     // software level (ie. XKB), but instead we do it here so that we can still
-    // also emit Shift+backslash in the stock US layout to produce the pipe |
-    // symbol there.
+    // emit Shift+backslash here for the stock US layout to interpret it as
+    // the pipe (|) symbol.
         backslash: backslash {
             compatible = "zmk,behavior-mod-morph";
             #binding-cells = <0>;
@@ -271,22 +195,48 @@
             mods = <(MOD_LSFT|MOD_RSFT|MOD_RALT)>;
         };
 
-    // Pressing Tab in the FN layer will press Alt+Tab (or Shift+Alt+Tab if
-    // Shift or SYM were pressed) and keep Alt active as long as FN is active
+    // Pressing Tab in the CMD layer will press Alt+Tab (or Shift+Alt+Tab if
+    // Shift or SYM were pressed) and keep Alt active as long as CMD is active
     // or until you press some other non-modifier key. This keeps the window
     // overview active, just as it would if you pressed Alt+Tab normally.
         alttab_swapper: alttab_swapper {
             compatible = "zmk,behavior-smart-toggle";
             #binding-cells = <0>;
             bindings = <&kp LALT>, <&kp TAB>;
-            ignored-key-positions = <36 39 40 41>;
+            ignored-key-positions = <12 36 39 40 41>;
         };
         alttab_shift_swapper: alttab_shift_swapper {
             compatible = "zmk,behavior-smart-toggle";
             #binding-cells = <0>;
             bindings = <&kp LALT>, <&kp RS(TAB)>;
-            ignored-key-positions = <36 39 40 41>;
+            ignored-key-positions = <12 36 39 40 41>;
         };
+
+        // LCTL is hidden in the CMD layer. Pressing it will temporarily turn
+        // the CMD layer 'off'. Using behaviour-tri-state instead of
+        // smart-toggle because it includes a timeout
+        // Problem: holding the tri-state key should keep it active (which, going by timeout,
+            // should be the case?). But also, I actually want something more
+            // oneshot-y, where if you don't keep it held, the first
+            // non-tri-state key will deactivate the modifier (but only after
+            // emitting the key)
+        ts_lctl: tri_state_lctl {
+            compatible = "zmk,behavior-tri-state";
+            label = "TRI-STATE-LCTL";
+            #binding-cells = <0>;
+            bindings = <&kt LCTL>, <&none>, <&kt LCTL>;
+            ignored-key-positions = < 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 >;
+            timeout-ms = <400>;
+        };
+        ts_lgui: tri_state_lgui {
+            compatible = "zmk,behavior-tri-state";
+            label = "TRI-STATE-LGUI";
+            #binding-cells = <0>;
+            bindings = <&kt LGUI>, <&none>, <&kt LGUI>;
+            ignored-key-positions = < 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 >;
+            timeout-ms = <400>;
+        };
+
 
     // Toggling a layer on or off
         togon: toggle_layer_on_only {
@@ -307,150 +257,111 @@
     // * * *
 
     // Here, we define keys that only trigger if they are not modded by LCTL or
-    // LGUI. This makes it possible to hide these modifiers in the FN layer,
-    // without worrying about whether FN is still active or not. A side
-    // effect is that it becomes impossible to combine FN keys with these 
+    // LGUI. This makes it possible to hide these modifiers in the CMD layer,
+    // without worrying about whether CMD is still active or not. A side
+    // effect is that it becomes impossible to combine CMD keys with these 
     // modifiers, but RCTL and RGUI are still available for that.
 
-        // Fn layer
+        // Cmd+Nav layer
 
-        UNMOD(fn01,  &kp ESC )
-        UNMOD(fn02,  &kp HOME )
-        UNMOD(fn03,  &kp UP )
-        UNMOD(fn04,  &kp END )
-        UNMOD(fn05,  &kp PG_UP )
-        UNMOD(fn06,  &kp LG(LA(Y)) )
-        UNMOD(fn07,  &kp LG(LA(U)) )
-        UNMOD(fn08,  &kp LG(LA(I)) )
-        UNMOD(fn09,  &kp LG(LA(O)) )
-        UNMOD(fn10,  &kp LG(LA(P)) )
-        UNMOD(fn11,  &kp LG(LA(RET)) )
+        UNMOD(cn01, &kp ESC )
+        UNMOD(cn02, &kp HOME )
+        UNMOD(cn03, &kp UP )
+        UNMOD(cn04, &kp END )
+        UNMOD(cn05, &kp PG_UP )
+        UNMOD(cn06, &kp LG(Y) )
+        UNMOD(cn07, &kp LG(U) )
+        UNMOD(cn08, &kp LG(I) )
+        UNMOD(cn09, &kp LG(O) )
+        UNMOD(cn10, &kp LG(P) )
+        UNMOD(cn11, &kp LG(RET) )
 
-        /* UNMOD(fn12, &kp BSPC ) */
-        UNMOD(fn13,  &sk LCTL )
-        UNMOD(fn14,  &kp LEFT )
-        UNMOD(fn15,  &kp DOWN )
-        UNMOD(fn16,  &kp RIGHT )
-        UNMOD(fn17,  &kp PG_DN )
-        UNMOD(fn18,  &kp LG(LA(H)) )
-        UNMOD(fn19,  &kp LG(LA(J)) )
-        UNMOD(fn20,  &kp LG(LA(K)) )
-        UNMOD(fn21,  &kp LG(LA(L)) )
-        UNMOD(fn22,  &kp LG(LA(SEMI)) )
-        UNMOD(fn23,  &kp LG(LA(SQT)) )
+        UNMOD(cn13, &ts_lctl ) //&sk LCTL )
+        UNMOD(cn14, &kp LEFT )
+        UNMOD(cn15, &kp DOWN )
+        UNMOD(cn16, &kp RIGHT )
+        UNMOD(cn17, &kp PG_DN )
+        UNMOD(cn18, &kp LG(H) )
+        UNMOD(cn19, &kp LG(J) )
+        UNMOD(cn20, &kp LG(K) )
+        UNMOD(cn21, &kp LG(L) )
+        UNMOD(cn22, &kp LG(SEMI) )
+        UNMOD(cn23, &kp LG(SQT) )
 
-        /* UNMOD(fn24, &kp LSHFT ) */
-        UNMOD(fn25,  &kp LGUI )
-        UNMOD(fn26,  &kp K_CUT )
-            UNMOD(fn26c, &kp LC(X) )
-        UNMOD(fn27,  &kp K_COPY )
-            UNMOD(fn27c, &kp LC(C) )
-        UNMOD(fn28,  &kp K_PASTE )
-            UNMOD(fn28c, &kp LC(V) )
-        UNMOD(fn29,  &kp DEL )
-        UNMOD(fn30,  &kp LG(LA(N)) )
-        UNMOD(fn31,  &kp LG(LA(M)) )
-        UNMOD(fn32,  &kp LG(LA(COMMA)) )
-        UNMOD(fn33,  &kp LG(LA(DOT)) )
-        UNMOD(fn34,  &kp LG(LA(FSLH)) )
-        UNMOD(fn35,  &kp LG(LA(BSLH)) )
+        UNMOD(cn25, &ts_lgui )// &kp INS )
+        UNMOD(cn26, &kp LG(X) ) // K_CUT
+        UNMOD(cn27, &kp LG(C) ) // K_COPY
+        UNMOD(cn28, &kp LG(V) ) // K_PASTE
+        UNMOD(cn29, &kp DEL )
+        UNMOD(cn30, &kp LG(N) )
+        UNMOD(cn31, &kp LG(M) )
+        UNMOD(cn32, &kp LG(COMMA) )
+        UNMOD(cn33, &kp LG(DOT) )
+        UNMOD(cn34, &kp LG(FSLH) )
+        UNMOD(cn35, &kp LG(BSLH) )
 
-        // Media
+    // We want to select bluetooth while in the Fn layer without obscuring
+    // the other function keys
 
-        UNMOD(md01,  &kp LA(F4) )
-        UNMOD(md02,  &kp C_PREV )
-        UNMOD(md03,  &kp C_VOL_UP )
-        UNMOD(md04,  &kp C_NEXT )
-        UNMOD(md05,  &kp C_BRI_UP )
-        UNMOD(md06,  &kp F12 )
-        UNMOD(md07,  &kp F7 )
-        UNMOD(md08,  &kp F8 )
-        UNMOD(md09,  &kp F9 )
-        UNMOD(md10,  &kp PAUSE_BREAK )
-        /* UNMOD(md11,  &kp RET ) */
-
-        /* UNMOD(md12, &kp BSPC ) */
-        /* UNMOD(md13,  &kp LCTL ) */
-        UNMOD(md14,  &kp C_RW )
-        UNMOD(md15,  &kp C_VOL_DN )
-        UNMOD(md16,  &kp C_FF )
-        UNMOD(md17,  &kp C_BRI_DN )
-        UNMOD(md18,  &kp F11 )
-        UNMOD(md19,  &kp F4 )
-        UNMOD(md20,  &kp F5 )
-        UNMOD(md21,  &kp F6 )
-        UNMOD(md22,  &none ) // To be decided what should go here. Mouse?
-        UNMOD(md23,  &kp K_CMENU )
-
-        /* UNMOD(md24, &kp LSHFT ) */
-        /* UNMOD(md25,  &kp LGUI ) */
-        UNMOD(md26,  &kp C_PAUSE )
-        UNMOD(md27,  &kp C_MUTE )
-        UNMOD(md28,  &kp C_PLAY )
-        UNMOD(md29,  &kp K_LOCK )
-            UNMOD(md29c, &kp LG(L) )
-        UNMOD(md30,  &kp F10 )
-        UNMOD(md31,  &kp F1 )
-        UNMOD(md32,  &kp F2 )
-        UNMOD(md33,  &kp F3 )
-        UNMOD(md34,  &kp SLCK )
-        UNMOD(md35,  &kp INS )
+        TD(bt18, &kp INS,  &bt BT_SEL 0)
+        TD(bt19, &kp F4,   &bt BT_SEL 1)
+        TD(bt20, &kp F5,   &bt BT_SEL 2)
+        TD(bt21, &kp F6,   &bt BT_SEL 3)
+        TD(bt22, &kp F11,  &bt BT_SEL 4)
+        TD(bt30, &kp SLCK, &bt BT_DISC 0)
+        TD(bt31, &kp F1,   &bt BT_DISC 1)
+        TD(bt32, &kp F2,   &bt BT_DISC 2)
+        TD(bt33, &kp F3,   &bt BT_DISC 3)
+        TD(bt34, &kp F10,  &bt BT_DISC 4)
 
     };
 
     combos {
+    //  00 01 02 03 04 05    06 07 08 09 10 11
+    //  12 13 14 15 16 17    18 19 20 21 22 23
+    //  24 25 26 27 28 29    30 31 32 33 34 35
+    //           36 37 38    39 40 41
+
         compatible = "zmk,combos";
+
+        combo_fn_layer_left {
+            timeout-ms = <80>;
+            key-positions = <27 28>;
+            layers = <CMD>;
+            bindings = <&mo FN>;
+        };
+        combo_fn_layer_right {
+            timeout-ms = <80>;
+            key-positions = <31 32>;
+            layers = <CMD>;
+            bindings = <&mo FN>;
+        };
+
 
     // Keyboard 'system' controls, like those for Bluetooth connections or
     // compatibility mode, are hidden in an effort to prevent them from
-    // obscuring any other modifier combinations. During normal typing, you
-    // should never be pressing multiple keys in the same column, so that's
-    // what you do for these actions.
+    // obscuring any other modifier combinations.
     // Furthermore, to avoid incurring any visual delay (as the keyboard
     // has to wait to see if the combo is pressed), this only works while
     // all three thumb keys on the left side are active (activating the SYS
     // layer).
 
-        // Column L0: 0 12 24
-        /* SYSCOMBO(softpoweroff, 0 12 24, &soft_off ) */
         SYSCOMBO(btclr, 0 12 24, &bt BT_CLR )
-        // Column L1: 1 13 25
-        /* SYSCOMBO(btclrall, 1 13 25, &bt BT_CLR_ALL ) */
-        // Column L2: 2 14 26
-        // Column L3: 3 15 27
-        // Column L4: 4 16 28
         SYSCOMBO(outputble, 4 16, &out OUT_BLE )
         SYSCOMBO(outputusb, 16 28, &out OUT_USB )
         SYSCOMBO(outputtog, 4 16 28, &out OUT_TOG )
-        // Column L5: 5 17 29
-        SYSCOMBO(compaton,  5 17 29, &togon COMPAT )
-        SYSCOMBO(compatoff, 17 29, &togoff COMPAT )
-        SYSCOMBO(compattog, 5 17 29, &tog COMPAT )
-        // Column R5: 6 18 30
-        SYSCOMBO(btsel1, 6 18, &bt BT_SEL 0 )
-        SYSCOMBO(btdsc1, 18 30, &bt BT_DISC 0 )
-        // Column R4: 7 19 31
-        SYSCOMBO(btsel2, 7 19, &bt BT_SEL 1 )
-        SYSCOMBO(btdsc2, 19 31, &bt BT_DISC 1 )
-        // Column R3: 8 20 32
-        SYSCOMBO(btsel3, 8 20, &bt BT_SEL 2 )
-        SYSCOMBO(btdsc3, 20 32, &bt BT_DISC 2 )
-        // Column R2: 9 21 33
-        SYSCOMBO(btsel4, 9 21, &bt BT_SEL 3 )
-        SYSCOMBO(btdsc4, 21 33, &bt BT_DISC 3 )
-        // Column R1: 10 22 34
-        SYSCOMBO(btsel5, 10 22, &bt BT_SEL 4 )
-        SYSCOMBO(btdsc5, 22 34, &bt BT_DISC 4 )
-        // Column R0: 11 23 35
+        /* SYSCOMBO(compaton, 5 17 29, &togon COMPAT ) */
+        /* SYSCOMBO(compatoff, 17 29, &togoff COMPAT ) */
+        /* SYSCOMBO(compattog, 5 17 29, &tog COMPAT ) */
+
     };
 
     keymap {
         compatible = "zmk,keymap";
 
-        qwerty_layer {
-            display-name = "Qwerty";
+        def_layer {
+            display-name = "Default";
             bindings = <
-
 &kp TAB
     &kp Q &kp W &kp E &kp R &kp T
     &kp Y &kp U &kp I &kp O &kp P
@@ -464,29 +375,12 @@
     &kp N &kp M &kp COMMA &kp DOT &kp FSLH
 &backslash
 
-&kp LALT     &lt FN K_STOP &kp SPACE
+&kp LALT     &lt CMD F17   &kp SPACE
 &rsft_sticky &sym_tapdance &kp RCTL
             >;
         };
 
-        compat_layer {
-            display-name = "Compat";
-            bindings = <
-&trans &trans &trans &trans &trans &trans
-&trans &trans &trans &trans &trans &trans
-
-&trans &trans &trans &trans &trans &trans
-&trans &trans &trans &trans &trans &trans
-
-&trans &trans &trans &trans &trans &trans
-&trans &trans &trans &trans &trans &trans
-
-&trans &lt FN ESC &trans
-&trans &trans &trans
-            >;
-        };
-
-        symbol_layer {
+        sym_layer {
             display-name = "Symbol";
             bindings = <
 &kp LS(TAB)
@@ -502,137 +396,51 @@
     &kp AMPS &kp N1   &kp N2   &kp N3    &kp TILDE
 &backslash
 
-&trans   &lt FN RA(K_STOP) &trans
-&kp RSFT &trans            &trans
+&trans   &trans &trans
+&kp RSFT &trans &trans
             >;
         };
 
-        symbol_compat_layer {
-            display-name = "Symbol (Compat)";
+        cmd_layer {
+            display-name = "Cmd";
             bindings = <
+&alttab_swapper
+    &cn01 &cn02 &cn03 &cn04 &cn05
+    &cn06 &cn07 &cn08 &cn09 &cn10
+&cn11
+&trans
+    &cn13 &cn14 &cn15 &cn16 &cn17
+    &cn18 &cn19 &cn20 &cn21 &cn22
+&cn23
+&trans
+    &cn25 &cn26 &cn27 &cn28 &cn29
+    &cn30 &cn31 &cn32 &cn33 &cn34
+&cn35
 
-&trans &trans &trans &trans &trans &trans
-&trans &trans &trans &trans &trans &trans
-
-&trans &trans &trans &trans &trans &trans
-&trans &trans &trans &trans &trans &trans
-
-&trans &trans &trans &trans &trans &trans
-&trans &trans &trans &trans &trans &trans
-
-&trans &lt FN RA(ESC) &trans
-&trans &trans &trans
+&trans        &trans       &lt FN PSCRN
+&mt RSFT CAPS &lt SYM LGUI &mt RCTL K_CMENU
             >;
         };
 
         fn_layer {
+        // Contains media keys, F-keys, and Bluetooth control.
             display-name = "Fn";
             bindings = <
-&alttab_swapper
-    &fn01 &fn02 &fn03 &fn04 &fn05
-    &fn06 &fn07 &fn08 &fn09 &fn10
-&fn11
-&trans
-    &fn13 &fn14 &fn15 &fn16 &fn17
-    &fn18 &fn19 &fn20 &fn21 &fn22
-&fn23
-&mt LSHFT CAPS
-    &fn25 &fn26 &fn27 &fn28 &fn29
-    &fn30 &fn31 &fn32 &fn33 &fn34
-&fn35
 
-&mt LALT PSCRN &trans &lt SYS RGUI
-&trans &trans &trans
-
-// I might consider emitting AltGr+Cancel (or AltGr+Esc for compatibility) upon
-// tapping Fn and Sym together and RShift+Cancel (or RShift+Esc) upon tapping
-// Fn and RShift together; this happens for free for the real RShift modifier,
-// but is surprisingly subtle for the Sym layer; might need more thought.
-// &trans              &trans             &lt SYS RGUI
-// &mt RSFT RS(K_STOP) &lt SYM RA(K_STOP) &trans
-            >;
-        };
-        fn_compat_layer {
-            display-name = "Fn (Compat)";
-            bindings = <
-&trans &trans &trans &trans &trans &trans
-&trans &trans &trans &trans &trans &trans
-
-&trans &trans &trans &trans &trans &trans
-&trans &trans &trans &trans &trans &trans
-
-&trans &trans &fn26c &fn27c &fn28c &trans
-&trans &trans &trans &trans &trans &trans
-
-&trans &trans &trans
-&trans &trans &trans
-
-// See comment in the Sym layer. Here it might be undesirable anyway because
-// S-Esc might means something.
-// &trans           &trans          &trans
-// &mt RSFT RS(ESC) &lt SYM RA(ESC) &trans
-            >;
-        };
-        media_layer {
-            display-name = "Media";
-            bindings = <
 &alttab_shift_swapper
-    &md01  &md02 &md03 &md04 &md05
-    &md06  &md07 &md08 &md09 &md10
-&trans
+    &none           &kp C_PREV &kp C_VOL_UP &kp C_NEXT &kp C_BRI_UP
+    &kp PAUSE_BREAK &kp F7     &kp F8       &kp F9     &kp F12
+&kp RGUI
 
 &trans
-    &trans &md14 &md15 &md16 &md17
-    &md18  &md19 &md20 &md21 &md22
-&md23
+    &none &kp C_RW &kp C_VOL_DN &kp C_FF &kp C_BRI_DN
+    &bt18 &bt19    &bt20        &bt21    &bt22
+&none
 
 &trans
-    &trans &md26 &md27 &md28 &md29
-    &md30  &md31 &md32 &md33 &md34
-&md35
-
-&trans &trans &trans
-&trans &trans &trans
-            >;
-        };
-        media_compat_layer {
-            display-name = "Media (Compat)";
-            bindings = <
-&trans &trans &trans &trans &trans &trans
-&trans &trans &trans &trans &trans &trans
-
-&trans &trans &trans &trans &trans &trans
-&trans &trans &trans &trans &trans &trans
-
-&trans &trans &trans &trans &trans &md29c
-&trans &trans &trans &trans &trans &trans
-
-&trans &trans &trans
-&trans &trans &trans
-            >;
-        };
-
-    // This layer is almost just the RGUI key, but it will *also* activate a
-    // transparent layer that is used for determining whether combos may
-    // activate.
-        system_layer {
-            display-name = "System";
-            bindings = <
-
-&kp RG(TAB)
-    &kp RG(Q) &kp RG(W) &kp RG(E) &kp RG(R) &kp RG(T)
-    &kp RG(Y) &kp RG(U) &kp RG(I) &kp RG(O) &kp RG(P)
-&kp RG(RET)
-&kp RG(BSPC)
-    &kp RG(A) &kp RG(S) &kp RG(D) &kp RG(F) &kp RG(G)
-    /* &kp RG(H) &kp RG(J) &kp RG(K) &kp RG(L) &kp RG(SEMI) */
-    &btH &btJ &btK &btL &btSEMI
-&kp RG(SQT)
-&trans
-    &kp RG(Z) &kp RG(X) &kp RG(C)     &kp RG(V)   &kp RG(B)
-    /* &kp RG(N) &kp RG(M) &kp RG(COMMA) &kp RG(DOT) &kp RG(FSLH) */
-    &btN &btM &btCOMMA &btDOT &btFSLH
-&trans
+    &none &kp C_PAUSE &kp C_MUTE &kp C_PLAY &kp C_REC
+    &bt30 &bt31       &bt32      &bt33      &bt34
+&none
 
 &trans &trans &trans
 &trans &trans &trans

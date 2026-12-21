@@ -6,6 +6,8 @@ manifest:
       url-base: https://github.com/zephyrproject-rtos/zephyr
     - name: caksoylar
       url-base: https://github.com/caksoylar
+    - name: dhruvinsh
+      url-base: https://github.com/dhruvinsh
   projects:
     - name: zmk
       remote: zmkfirmware
@@ -13,6 +15,9 @@ manifest:
       import: app/west.yml
     - name: zmk-smart-toggle
       remote: caksoylar
+      revision: main
+    - name: zmk-tri-state
+      remote: dhruvinsh
       revision: main
       # Also consider <https://github.com/dhruvinsh/zmk-tri-state>;
       # see <https://github.com/zmkfirmware/zmk/issues/1806#issuecomment-1555059522>
